@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b55">
+<title>EPIS | Emergency Patient Information System</title>
+<style>
+:root{
+  --navy:#123b55;--blue:#176b87;--teal:#159b8b;--mint:#e9f7f3;
+  --bg:#f3f7fa;--surface:#fff;--ink:#183247;--muted:#667b8b;
+  --line:#dce7ed;--red:#b83d48;--amber:#9a6811;--shadow:0 12px 32px rgba(19,55,77,.08);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.topbar{background:linear-gradient(115deg,#102f48,#176b87);color:#fff;padding:26px max(22px,calc((100vw - 1180px)/2));}
+.brandrow{display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:48px;border:1px solid #ffffff55;border-radius:15px;display:grid;place-items:center;font-size:25px;background:#ffffff14}
+.topbar h1{font-size:clamp(22px,3vw,31px);margin:0;font-weight:750;letter-spacing:-.5px}
+.topbar p{margin:5px 0 0;color:#d8eaf1;font-size:14px}
+.top-meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.pill{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border:1px solid #ffffff4d;border-radius:99px;padding:5px 10px;color:#e7f5f8}
+.container{max-width:1180px;margin:26px auto;padding:0 20px 50px}
+.notice{background:#fff8e9;border:1px solid #f1dfb6;color:#73541a;padding:13px 16px;border-radius:13px;font-size:13px;margin-bottom:20px}
+.notice strong{color:#60420d}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;background:#e8f0f4;padding:7px;border-radius:14px;margin-bottom:22px}
+.tab{border:0;background:transparent;color:#496273;padding:11px 16px;border-radius:10px;font-weight:700;font-size:13px}
+.tab.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px #153d5512}
+.panel{display:none}.panel.active{display:block}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:5px 0 18px}
+.panel-head h2{font-size:22px;margin:0;color:var(--navy);letter-spacing:-.3px}
+.panel-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
+.section-title{font-size:14px;font-weight:800;color:var(--navy);margin:0 0 15px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 18px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;font-weight:750;color:#40596b}
+input,select,textarea{width:100%;border:1px solid #cfdae2;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:#2185a1;box-shadow:0 0 0 3px #2185a11b}
+textarea{min-height:84px;resize:vertical}
+.help{font-size:11px;color:var(--muted)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:750;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn.primary{background:var(--blue);color:#fff}.btn.primary:hover{background:#105a74}
+.btn.secondary{background:#eaf2f6;color:var(--navy)}
+.btn.outline{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn.danger{background:#fff0f0;color:#a52e3b}
+.btn.small{padding:8px 11px;font-size:12px}
+.status{font-size:12px;padding:9px 12px;border-radius:9px;margin-top:12px;display:none}
+.status.show{display:block}.status.success{background:#eaf8f1;color:#176b49}.status.error{background:#fff0f0;color:#a52e3b}.status.info{background:#edf5fa;color:#285d78}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.search-row{display:flex;gap:10px}.search-row input{flex:1;font-size:17px}
+.result-card{display:none}.result-card.show{display:block}
+.profile-top{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:15px}
+.profile-top h3{margin:0;font-size:21px;color:var(--navy)}
+.uid{font-size:12px;color:var(--blue);font-weight:800;letter-spacing:1px}
+.tag{display:inline-block;background:#edf5f8;color:#315e73;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:750}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.info-item{background:#f7fafb;border:1px solid #edf1f3;padding:11px;border-radius:10px;min-width:0}
+.info-item small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;font-weight:800;letter-spacing:.5px}
+.info-item strong{display:block;margin-top:4px;font-size:13px;overflow-wrap:anywhere}
+.summary{background:#edf7f6;border-left:3px solid var(--teal);padding:13px 15px;border-radius:9px;margin-top:15px;font-size:13px}
+.summary b{display:block;color:#14675e;margin-bottom:4px}
+.muted{color:var(--muted)}
+.helper-layout{display:grid;grid-template-columns:1fr 300px;gap:18px}
+.chat-window{min-height:310px;max-height:440px;overflow:auto;background:#f7fafb;border:1px solid var(--line);border-radius:13px;padding:14px}
+.msg{max-width:88%;padding:11px 13px;border-radius:13px;margin:8px 0;font-size:13px;white-space:pre-wrap}
+.msg.bot{background:#fff;border:1px solid var(--line);border-top-left-radius:4px}
+.msg.user{background:#dff2f1;margin-left:auto;border-top-right-radius:4px}
+.chat-compose{display:flex;gap:8px;margin-top:10px}
+.chat-compose input{flex:1}
+.side-note{background:#f3f8fa;border-radius:13px;padding:16px;font-size:12px;color:#526b7a}
+.side-note h3{margin:0 0 8px;color:var(--navy);font-size:14px}
+.side-note ul{padding-left:18px;margin:8px 0}
+.side-note li{margin:7px 0}
+.upload{border:1px dashed #b9cbd5;border-radius:10px;padding:10px;margin-top:10px;background:#fbfdfe}
+.preview{max-width:100%;max-height:140px;display:none;border-radius:8px;margin-top:8px}
+.qr{width:126px;height:126px;object-fit:contain;border:1px solid var(--line);padding:6px;border-radius:9px;background:white}
+.receipt{display:none;max-width:650px;margin:18px auto;background:#fff;border:1px solid #d7e2e8;border-radius:15px;padding:22px}
+.receipt.show{display:block}
+.receipt-head{display:flex;justify-content:space-between;gap:15px;align-items:center;border-bottom:2px solid var(--navy);padding-bottom:13px}
+.receipt-head h3{margin:0;color:var(--navy);font-size:20px}
+.receipt-body{display:grid;grid-template-columns:1fr 140px;gap:16px;padding:18px 0}
+.receipt-uid{font-size:23px;font-weight:900;color:var(--blue);letter-spacing:1px;margin:3px 0 12px}
+.receipt-line{font-size:13px;margin:8px 0}.receipt-line b{color:#41596a}
+.receipt-foot{border-top:1px solid var(--line);padding-top:10px;font-size:10px;color:var(--muted)}
+.doctor-preview{display:none;margin-top:12px;padding:13px;background:#f4f8fb;border:1px solid var(--line);border-radius:10px;font-size:12px}
+.doctor-preview.show{display:block}
+.footer{text-align:center;color:#82939e;font-size:11px;padding:20px}
+.modal-backdrop{position:fixed;inset:0;background:#0d2538a6;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal-backdrop.show{display:flex}
+.modal{width:min(440px,100%);background:#fff;border-radius:18px;padding:23px;box-shadow:0 20px 70px #001b2c55}
+.modal h3{margin:0 0 7px;color:var(--navy)}.modal p{font-size:13px;color:var(--muted)}
+.modal .actions{justify-content:flex-end}
+.toast{position:fixed;bottom:20px;right:20px;background:#123b55;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);display:none;z-index:20;font-size:13px}
+.toast.show{display:block}
+.scan-wrap{display:none;margin-top:14px;padding:14px;border:1px dashed #b9cbd5;border-radius:12px;background:#f8fbfc}.scan-wrap.show{display:block}#qr-reader{width:100%;max-width:420px;margin:10px auto} .notify-box{border:1px solid #cfe2e9;background:#f3f9fb;border-radius:14px;padding:17px;margin-top:16px}.notify-box h3{margin:0 0 6px;color:var(--navy);font-size:16px}.notify-box p{font-size:12px;color:var(--muted);margin:0 0 12px}.notify-modal .countdown{font-size:30px;font-weight:850;color:var(--blue);text-align:center;margin:12px 0}
+@media(max-width:800px){.split,.helper-layout{grid-template-columns:1fr}.side-note{order:2}}
+@media(max-width:580px){.container{padding:0 12px 35px;margin-top:16px}.card{padding:16px}.form-grid,.info-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.panel-head{display:block}.search-row{flex-direction:column}.search-row .btn{width:100%}.receipt-body{grid-template-columns:1fr 112px}.qr{width:105px;height:105px}.tab{flex:1;padding:10px 7px;font-size:11px}.topbar{padding:22px 16px}}
+@media print{
+  body *{visibility:hidden!important}
+  #receipt,#receipt *{visibility:visible!important}
+  #receipt{display:block!important;position:absolute;left:0;top:0;width:100%;max-width:none;margin:0;border:0;box-shadow:none}
+  #receiptActions{display:none!important}
+  @page{size:A5;margin:12mm}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brandrow">
+    <div class="logo" aria-hidden="true">✚</div>
+    <div><h1>Emergency Patient Information System</h1><p>Critical information when every second counts</p></div>
+  </div>
+  <div class="top-meta"><span class="pill">EPIS · Demonstration prototype</span><span class="pill">Patient-controlled information concept</span><span class="pill">India</span></div>
+</header>
+
+<main class="container">
+  <div class="notice"><strong>Prototype notice:</strong> This demonstration stores records only in this browser. It is not a live hospital/ambulance network, is not clinically validated, and must not be used to make treatment or transfusion decisions. In an emergency in India, call <strong>112</strong> or the locally available ambulance service. Never delay care to search for an EPIS record.</div>
+
+  <nav class="tabs" aria-label="Main sections">
+    <button class="tab active" data-tab="register">1. Patient Registration</button>
+    <button class="tab" data-tab="lookup">2. Enter UID or Scan It 📷</button>
+    <button class="tab" data-tab="helper">3. Multilingual AI Helper</button>
+  </nav>
+
+  <section id="register" class="panel active">
+    <div class="panel-head"><div><h2>Patient Registration</h2><p>Create or update an emergency information profile.</p></div><span class="tag">Patient-reported information</span></div>
+    <div class="card">
+      <form id="patientForm">
+        <h3 class="section-title">Basic information</h3>
+        <div class="form-grid">
+          <div class="field"><label for="fullName">Full name *</label><input id="fullName" required maxlength="90" autocomplete="name" placeholder="Enter full name"></div>
+          <div class="field"><label for="phone">Phone number *</label><input id="phone" required inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"><span class="help">Indian mobile number format.</span></div>
+          <div class="field"><label for="dob">Date of birth *</label><input id="dob" type="date" required></div>
+          <div class="field"><label for="blood">Blood type</label><select id="blood"><option value="">Not provided</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select><span class="help">Informational only; never use this field alone for transfusion.</span></div>
+          <div class="field full"><label for="allergies">Known allergies</label><textarea id="allergies" placeholder="Mention substance and known reaction, if known. Write 'None known' only if confirmed."></textarea></div>
+          <div class="field full"><label for="medicines">Current medicines</label><textarea id="medicines" placeholder="Medicine name, strength and schedule if known"></textarea></div>
+          <div class="field full"><label for="conditions">Chronic conditions / relevant history</label><textarea id="conditions" placeholder="e.g., diabetes, asthma, epilepsy, previous surgery"></textarea></div>
+        </div>
+        <h3 class="section-title" style="margin-top:24px">Emergency contact</h3>
+        <div class="form-grid">
+          <div class="field"><label for="contactName">Contact name</label><input id="contactName" placeholder="Emergency contact"></div>
+          <div class="field"><label for="contactPhone">Contact phone</label><input id="contactPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"></div>
+        </div>
+        <h3 class="section-title" style="margin-top:24px">Optional health identifier</h3>
+        <div class="form-grid">
+          <div class="field full"><label for="abha">ABHA number (optional)</label><input id="abha" inputmode="numeric" maxlength="14" placeholder="14-digit ABHA number"><span class="help">This prototype does not connect to ABDM or retrieve health records. Do not enter a real ABHA number in a public demo.</span></div>
+        </div>
+        <div class="actions"><button class="btn primary" type="submit">Save emergency profile</button><button class="btn secondary" type="reset">Reset form</button></div>
+        <div id="formStatus" class="status" role="status"></div>
+      </form>
+    </div>
+    <div id="receipt" class="receipt" aria-live="polite">
+      <div class="receipt-head"><div><h3>Emergency Medical Card</h3><div class="help">EPIS · Patient information reference</div></div><span class="tag">DEMO CARD</span></div>
+      <div class="receipt-body">
+        <div><div class="help">EMERGENCY ID</div><div id="cardUid" class="receipt-uid"></div><div class="receipt-line"><b>Name:</b> <span id="cardName"></span></div><div class="receipt-line"><b>Blood type:</b> <span id="cardBlood"></span></div><div class="receipt-line"><b>Allergies:</b> <span id="cardAllergies"></span></div><div class="receipt-line"><b>Emergency contact:</b> <span id="cardContact"></span></div></div>
+        <div style="text-align:center"><img id="qrImage" class="qr" alt="QR code containing the EPIS emergency ID"><div class="help" style="margin-top:5px">Scan to read ID</div></div>
+      </div>
+      <div class="receipt-foot">This card is a pointer to an EPIS demonstration record, not a medical prescription or proof of identity. The QR contains the emergency ID only. Records are not available across devices in this local prototype.</div>
+      <div id="receiptActions" class="actions"><button class="btn primary" onclick="window.print()">Print this card</button><button class="btn secondary" id="goLookup">Open responder lookup</button></div>
+    </div>
+    <div class="actions"><button class="btn outline small" id="loadSamples">Load exactly 10 sample patients</button><button class="btn danger small" id="clearData">Clear all browser demo data</button></div>
+    <div class="help" style="margin-top:8px">Sample data is fictional and intended only for demonstration. Loading it replaces the current demo dataset.</div>
+  </section>
+
+  <section id="lookup" class="panel">
+    <div class="panel-head"><div><h2>Enter UID or Scan It 📷</h2><p>Enter the patient UID or use your camera to scan the EPIS QR code.</p></div><span class="tag">Demo lookup</span></div>
+    <div class="card">
+      <div class="search-row"><input id="lookupUid" placeholder="Enter UID (e.g. EMP-100001)" aria-label="Emergency ID"><button id="lookupBtn" class="btn primary">Get emergency info</button></div>
+      <div class="actions"><button id="startScanner" class="btn secondary" type="button">📷 Scan QR code</button><button id="stopScanner" class="btn outline small" type="button" style="display:none">Stop camera</button></div>
+      <div id="scanWrap" class="scan-wrap"><div class="help">Allow camera access and point it at an EPIS QR code. Scanning opens the linked EPIS development page.</div><div id="qr-reader"></div><div id="scanStatus" class="status" role="status"></div></div>
+      <div class="help" style="margin-top:8px">QR scanning requires the website to be hosted on HTTPS and camera permission. Scanning a patient QR currently opens an EPIS under-development page; it does not retrieve medical records.</div>
+      <div id="lookupStatus" class="status" role="status"></div>
+    </div>
+    <div id="patientResult" class="card result-card">
+      <div class="profile-top"><div><div class="uid" id="resultUid"></div><h3 id="resultName"></h3><div class="help" id="resultUpdated"></div></div><span class="tag">Patient-reported</span></div>
+      <div class="info-grid" id="resultGrid"></div>
+      <div class="summary"><b>Emergency information summary · Rule-based</b><span id="resultSummary"></span></div>
+      <div class="actions"><button class="btn primary" id="handoverBtn">Prepare emergency handover</button><button class="btn secondary" id="doctorViewBtn">View demo hospital fields</button></div>
+      <div class="doctor-preview" id="doctorPreview"><strong>Simulated hospital view — not authenticated</strong><p id="abhaDisplay" style="margin-bottom:0"></p><p class="help">This screen is not access-controlled and does not retrieve records from ABDM. Do not use it for real patient data.</p></div>
+    </div>
+    <div id="handoverPanel" class="card" style="display:none">
+      <h3 class="section-title">Emergency handover message</h3>
+      <p class="help">Review the information before sharing. This action does not dispatch an ambulance or notify a hospital automatically.</p>
+      <textarea id="handoverText" rows="7" aria-label="Emergency handover message"></textarea>
+      <div class="actions"><button class="btn primary" id="shareHandover">Share / copy handover</button><button class="btn secondary" id="closeHandover">Close</button></div>
+      <div id="handoverStatus" class="status"></div>
+    </div>
+  </section>
+
+  <section id="helper" class="panel">
+    <div class="panel-head"><div><h2>Multilingual AI Helper</h2><p>Demonstration guidance interface with multilingual support concept. Not a clinically validated AI system.</p></div><span class="tag">English + Hindi</span></div>
+    <div class="helper-layout">
+      <div class="card">
+        <div id="chatWindow" class="chat-window" aria-live="polite"><div class="msg bot">Hello. I can share basic, general emergency guidance in English and Hindi. If someone is in immediate danger, call 112 now. Do not wait for this tool.\n\nनमस्ते। मैं सामान्य आपातकालीन मार्गदर्शन दे सकता/सकती हूँ। यदि किसी की जान को तत्काल खतरा है, तो अभी 112 पर कॉल करें। इस टूल का इंतज़ार न करें।</div></div>
+        <div class="upload"><label for="photo">Optional photo attachment (not analysed)</label><input id="photo" type="file" accept="image/*"><img id="photoPreview" class="preview" alt="Selected image preview"><div class="help">The image stays in this page and is not assessed. Do not upload identifiable or sensitive patient images.</div></div>
+        <div class="chat-compose"><input id="chatInput" placeholder="Describe what happened… / क्या हुआ?"><button id="sendChat" class="btn primary">Send</button></div>
+      </div>
+      <aside class="side-note"><h3>What this helper can and cannot do</h3><ul><li>Offer basic safety reminders for a few common emergency scenarios.</li><li>Remind users to contact emergency services.</li><li>Respond in English and Hindi; language requests are acknowledged as a demo only.</li><li>It does not diagnose, interpret photos, recommend medicines or dosages, or replace a dispatcher or clinician.</li></ul><strong>When in doubt:</strong> call 112, follow the emergency operator's instructions, and avoid moving an injured person unless there is immediate danger.</aside>
+    </div>
+    <div class="notify-box"><h3>🚑 Notify Ambulance</h3><p>Use two-step confirmation to prepare a demonstration emergency alert. This prototype is not connected to an ambulance dispatch network. In a real emergency, call 112 directly.</p><button id="notifyAmbulanceBtn" class="btn primary" type="button">🚑 Notify Ambulance</button><div id="notifyStatus" class="status" role="status"></div></div>
+  </section>
+  <div class="footer">EPIS concept prototype · Local browser storage · Not for clinical use</div>
+</main>
+
+<div id="handoverModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal"><h3 id="modalTitle">Prepare emergency handover?</h3><p id="modalText">This will prepare a concise information message. It will not contact an ambulance or hospital automatically.</p><label style="display:flex;align-items:flex-start;gap:9px;font-weight:600"><input id="confirmAccurate" type="checkbox" style="width:auto;margin-top:3px"> I have reviewed the displayed information and understand it may be patient-reported.</label><div class="actions"><button class="btn outline" id="cancelModal">Cancel</button><button class="btn primary" id="confirmModal" disabled>Continue</button></div></div>
+</div>
+<div id="ambulanceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ambulanceModalTitle"><div class="modal"><h3 id="ambulanceModalTitle">Confirm ambulance notification</h3><p>Step 1 of 2: Confirm that you want to prepare a demonstration alert. No ambulance service is connected to this prototype.</p><label style="display:flex;align-items:flex-start;gap:9px;font-weight:600"><input id="ambulanceConsent" type="checkbox" style="width:auto;margin-top:3px"> I understand this is a simulated demo notification and does not contact an ambulance.</label><div class="actions"><button class="btn outline" id="cancelAmbulance">Cancel</button><button class="btn primary" id="confirmAmbulance" disabled>Step 2: Confirm</button></div></div></div>
+<div id="ambulanceResultModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ambulanceResultTitle"><div class="modal"><h3 id="ambulanceResultTitle">EPIS demo notification</h3><p id="ambulanceResultText">Demo alert simulated. No ambulance service is connected.</p><div class="actions"><button class="btn primary" id="closeAmbulanceResult">Close</button></div></div></div>
+<div id="underDevPage" style="display:none;min-height:100vh;background:linear-gradient(145deg,#102f48,#176b87);color:white;padding:30px;align-items:center;justify-content:center;text-align:center"><div style="max-width:560px;background:#ffffff12;border:1px solid #ffffff35;border-radius:22px;padding:34px"><div style="font-size:48px">✚</div><h1 style="margin:10px 0;font-size:clamp(27px,5vw,40px)">EPIS Software</h1><div style="font-size:21px;font-weight:800;color:#bfe9e4">Under Development</div><p style="color:#e1edf2;line-height:1.7">This QR code is linked to an EPIS patient profile. Secure QR-based patient information access is currently under development.</p><p style="font-size:13px;color:#d5e5ec">For emergencies in India, call 112. Do not delay emergency care while waiting for EPIS.</p><a href="./" style="color:white">Return to EPIS demo</a></div></div>
+<div id="toast" class="toast" role="status"></div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+"use strict";
+const scannedQr = new URLSearchParams(window.location.search).get("qr");
+if (scannedQr) {
+  document.addEventListener("DOMContentLoaded",()=>{
+    document.querySelector("header.topbar")?.remove();
+    document.querySelector("main.container")?.remove();
+    document.querySelectorAll("body > .modal-backdrop, body > .toast").forEach(el=>el.remove());
+    const page=document.getElementById("underDevPage");
+    if(page){page.style.display="flex";document.body.style.margin="0";}
+  });
+}
+const STORAGE_KEY = "epis_demo_records_v2";
+let records = loadRecords();
+let activePatient = null;
+const $ = id => document.getElementById(id);
+const today = new Date().toISOString().slice(0,10);
+$("dob").max = today;
+
+function loadRecords(){
+  try { const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(parsed) ? parsed : []; }
+  catch(e){ return []; }
+}
+function persist(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+function makeUid(){
+  let n;
+  do { n = Math.floor(100000 + Math.random()*900000); }
+  while(records.some(r => r.uid === `EMP-${n}`));
+  return `EMP-${n}`;
+}
+function clean(value){ return String(value || "").trim(); }
+function showStatus(id, message, type="info"){
+  const el=$(id); el.textContent=message; el.className=`status show ${type}`;
+}
+function toast(message){ const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2800); }
+function switchTab(name){
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===name));
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+
+$("patientForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const phone=clean($("phone").value), contactPhone=clean($("contactPhone").value), abha=clean($("abha").value);
+  if(!/^[6-9]\d{9}$/.test(phone)){showStatus("formStatus","Enter a valid 10-digit Indian mobile number.","error");return;}
+  if(contactPhone && !/^[6-9]\d{9}$/.test(contactPhone)){showStatus("formStatus","Enter a valid emergency contact mobile number.","error");return;}
+  if(abha && !/^\d{14}$/.test(abha)){showStatus("formStatus","ABHA reference must contain 14 digits, or be left blank.","error");return;}
+  const dob=$("dob").value;
+  if(!dob || dob>today){showStatus("formStatus","Enter a valid date of birth.","error");return;}
+  const data={
+    name:clean($("fullName").value),phone,dob,blood:clean($("blood").value),
+    allergies:clean($("allergies").value),medicines:clean($("medicines").value),
+    conditions:clean($("conditions").value),contactName:clean($("contactName").value),
+    contactPhone,abha,updatedAt:new Date().toISOString(),source:"Patient-reported"
+  };
+  const existing=records.find(r=>r.name.toLowerCase()===data.name.toLowerCase() && r.phone===data.phone && r.dob===data.dob);
+  if(existing){Object.assign(existing,data);activePatient=existing;showStatus("formStatus",`Existing profile updated. Your emergency ID remains ${existing.uid}.`,"success");}
+  else{activePatient={uid:makeUid(),...data};records.push(activePatient);showStatus("formStatus",`Profile saved. Your emergency ID is ${activePatient.uid}.`,"success");}
+  if(!activePatient.qrToken) activePatient.qrToken=makeQrToken();
+  persist();renderReceipt(activePatient);
+});
+function makeQrToken(){
+  const bytes=new Uint8Array(16);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+  else for(let i=0;i<bytes.length;i++) bytes[i]=Math.floor(Math.random()*256);
+  return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+}
+function makeQrUrl(p){
+  const url=new URL(window.location.href);
+  url.hash="";url.search="";url.searchParams.set("qr",p.qrToken);
+  return url.toString();
+}
+function renderReceipt(p){
+  $("cardUid").textContent=p.uid;$("cardName").textContent=p.name;
+  $("cardBlood").textContent=p.blood||"Not provided";
+  $("cardAllergies").textContent=p.allergies||"Not provided";
+  $("cardContact").textContent=p.contactName ? `${p.contactName}${p.contactPhone?" · "+p.contactPhone:""}` : "Not provided";
+  // QR contains the EPIS ID only, never the patient's medical details.
+  if(!p.qrToken){p.qrToken=makeQrToken();persist();}
+  const qrData=encodeURIComponent(makeQrUrl(p));
+  $("qrImage").src=`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${qrData}`;
+  $("receipt").classList.add("show");
+  $("receipt").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("goLookup").addEventListener("click",()=>{switchTab("lookup");$("lookupUid").value=activePatient?.uid||"";if(activePatient)lookup(activePatient.uid);});
+$("loadSamples").addEventListener("click",()=>{
+  if(!confirm("Load exactly 10 fictional sample patients? This replaces the current EPIS demo records in this browser."))return;
+  const rows=[
+  ["EMP-100001","Rahul Sharma","9876543210","1992-05-15","B+","Allergic to Penicillin","","Diabetes"],
+  ["EMP-100002","Priya Patel","9123456780","1988-11-22","O+","On blood thinners","","Asthma"],
+  ["EMP-100003","Amit Kumar","9988776655","1975-03-08","A+","Heart patient","","High BP"],
+  ["EMP-100004","Sneha Reddy","9765432109","1995-07-30","AB+","Allergic to dust & seafood","",""],
+  ["EMP-100005","Vikram Singh","9812345678","1980-12-05","O-","Epilepsy","",""],
+  ["EMP-100006","Anjali Desai","9900112233","1990-09-18","B-","Thyroid; Pregnant","",""],
+  ["EMP-100007","Mohammed Irfan","9876501234","1985-01-25","A-","Allergic to Sulfa drugs","",""],
+  ["EMP-100008","Lakshmi Iyer","9123987654","1978-06-12","AB-","Diabetes + Kidney issues","",""],
+  ["EMP-100009","Arjun Mehta","9988123456","1998-04-03","B+","Asthma","",""],
+  ["EMP-100010","Fatima Begum","9765123498","1983-10-20","O+","High BP; previous heart surgery","",""]
+  ];
+  records=rows.map(r=>({uid:r[0],name:r[1],phone:r[2],dob:r[3],blood:r[4],allergies:r[5],medicines:r[6],conditions:r[7],contactName:"",contactPhone:"",abha:"",updatedAt:new Date().toISOString(),source:"Fictional sample data"}));
+  persist();$("receipt").classList.remove("show");$("patientForm").reset();showStatus("formStatus","Exactly 10 fictional sample records loaded. Search by an EMP ID in Responder Lookup.","success");toast("10 sample records loaded");
+});
+$("clearData").addEventListener("click",()=>{
+  if(!confirm("Permanently clear all EPIS demo records saved in this browser?"))return;
+  records=[];activePatient=null;persist();$("receipt").classList.remove("show");$("patientResult").classList.remove("show");$("handoverPanel").style.display="none";$("patientForm").reset();showStatus("formStatus","All EPIS demo records have been cleared from this browser.","success");
+});
+$("lookupBtn").addEventListener("click",()=>lookup($("lookupUid").value));
+$("lookupUid").addEventListener("keydown",e=>{if(e.key==="Enter")lookup($("lookupUid").value);});
+function lookup(value){
+  const uid=clean(value).toUpperCase();
+  $("patientResult").classList.remove("show");$("handoverPanel").style.display="none";$("doctorPreview").classList.remove("show");
+  const p=records.find(r=>r.uid.toUpperCase()===uid);
+  if(!p){showStatus("lookupStatus","No record found in this browser. Check the ID or load the fictional sample data.","error");activePatient=null;return;}
+  activePatient=p;$("lookupStatus").className="status";renderPatient(p);
+}
+function valueOr(value){return value?value:"Not provided";}
+function renderPatient(p){
+  $("resultUid").textContent=p.uid;$("resultName").textContent=p.name;
+  $("resultUpdated").textContent=`Last updated: ${new Date(p.updatedAt).toLocaleString()} · ${p.source||"Patient-reported"}`;
+  const items=[["Date of birth",p.dob],["Phone",p.phone],["Blood type",p.blood],["Allergies",p.allergies],["Current medicines",p.medicines],["Chronic conditions / history",p.conditions],["Emergency contact",p.contactName?`${p.contactName} · ${p.contactPhone||"No phone provided"}`:"Not provided"]];
+  $("resultGrid").innerHTML=items.map(([k,v])=>`<div class="info-item"><small>${escapeHtml(k)}</small><strong>${escapeHtml(valueOr(v))}</strong></div>`).join("");
+  const alerts=[p.allergies&&`Allergy / alert information: ${p.allergies}.`,p.medicines&&`Current medicines reported: ${p.medicines}.`,p.conditions&&`Relevant history reported: ${p.conditions}.`].filter(Boolean);
+  $("resultSummary").textContent=`${p.name} is registered under ${p.uid}. ${alerts.join(" ")} ${p.blood?`Blood type is recorded as ${p.blood}, but this is patient-reported and must be independently verified by qualified clinical staff before any clinical use.`:"No blood type has been recorded."} Last updated ${new Date(p.updatedAt).toLocaleDateString()}. This is an information summary, not a diagnosis or treatment recommendation.`;
+  $("patientResult").classList.add("show");
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("doctorViewBtn").addEventListener("click",()=>{
+  if(!activePatient)return;
+  $("abhaDisplay").textContent=activePatient.abha?`ABHA reference on file: ••••••••••${activePatient.abha.slice(-4)}`:"No ABHA reference provided.";
+  $("doctorPreview").classList.toggle("show");
+});
+$("handoverBtn").addEventListener("click",()=>{
+  if(!activePatient)return;
+  $("confirmAccurate").checked=false;$("confirmModal").disabled=true;$("handoverModal").classList.add("show");
+});
+$("confirmAccurate").addEventListener("change",e=>$("confirmModal").disabled=!e.target.checked);
+$("cancelModal").addEventListener("click",()=>$("handoverModal").classList.remove("show"));
+$("confirmModal").addEventListener("click",()=>{
+  $("handoverModal").classList.remove("show");
+  const p=activePatient;if(!p)return;
+  $("handoverText").value=[
+    "EPIS — EMERGENCY INFORMATION HANDOVER (DEMO)",
+    `Emergency ID: ${p.uid}`,`Name: ${p.name}`,`Date of birth: ${p.dob}`,
+    `Phone: ${p.phone}`,`Blood type (patient-reported; verify independently): ${p.blood||"Not provided"}`,
+    `Allergies (patient-reported): ${p.allergies||"Not provided"}`,
+    `Current medicines (patient-reported): ${p.medicines||"Not provided"}`,
+    `Relevant history (patient-reported): ${p.conditions||"Not provided"}`,
+    `Emergency contact: ${p.contactName||"Not provided"} ${p.contactPhone||""}`,
+    `Last updated: ${new Date(p.updatedAt).toLocaleString()}`,
+    "Important: Verify all information with the patient/medical records where possible. This message does not confirm dispatch or clinical verification."
+  ].join("\n");
+  $("handoverPanel").style.display="block";$("handoverPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+$("shareHandover").addEventListener("click",async()=>{
+  const txt=$("handoverText").value;
+  try{
+    if(navigator.share){await navigator.share({title:"EPIS emergency handover",text:txt});showStatus("handoverStatus","Share sheet opened. This does not confirm receipt by emergency services.","success");}
+    else{await navigator.clipboard.writeText(txt);showStatus("handoverStatus","Handover copied. Share it with the appropriate emergency service or receiving clinician. No alert was sent automatically.","success");}
+  }catch(err){
+    try{await navigator.clipboard.writeText(txt);showStatus("handoverStatus","Handover copied to clipboard. No alert was sent automatically.","success");}
+    catch(e){showStatus("handoverStatus","Copy/share was unavailable in this browser. Select and copy the text manually.","error");}
+  }
+});
+$("closeHandover").addEventListener("click",()=>$("handoverPanel").style.display="none");
+
+// Camera-based QR scanner. The QR opens the EPIS under-development route.
+let qrScanner=null;
+$("startScanner").addEventListener("click",async()=>{
+  $("scanWrap").classList.add("show");
+  if(!window.Html5Qrcode){showStatus("scanStatus","QR scanner library could not load. You can still enter the UID manually.","error");return;}
+  try{
+    qrScanner=new Html5Qrcode("qr-reader");
+    await qrScanner.start({facingMode:"environment"},{fps:10,qrbox:{width:230,height:230}},decodedText=>{
+      showStatus("scanStatus","QR code detected. Opening EPIS development page…","success");
+      qrScanner.stop().then(()=>{qrScanner=null;window.location.href=decodedText;}).catch(()=>{window.location.href=decodedText;});
+    },()=>{});
+    $("stopScanner").style.display="inline-flex";
+  }catch(err){showStatus("scanStatus","Unable to start camera. Check browser camera permission and use HTTPS, or enter the UID manually.","error");}
+});
+$("stopScanner").addEventListener("click",async()=>{
+  if(qrScanner){try{await qrScanner.stop();}catch(e){}qrScanner=null;}
+  $("stopScanner").style.display="none";$("scanWrap").classList.remove("show");
+});
+
+// Two-step demo confirmation followed by a 15-second simulated notification.
+$("notifyAmbulanceBtn").addEventListener("click",()=>{
+  $("ambulanceConsent").checked=false;$("confirmAmbulance").disabled=true;$("ambulanceModal").classList.add("show");
+});
+$("ambulanceConsent").addEventListener("change",e=>$("confirmAmbulance").disabled=!e.target.checked);
+$("cancelAmbulance").addEventListener("click",()=>$("ambulanceModal").classList.remove("show"));
+$("confirmAmbulance").addEventListener("click",()=>{
+  $("ambulanceModal").classList.remove("show");
+  let remaining=15;
+  showStatus("notifyStatus",`Demo alert prepared. Simulated notification in ${remaining} seconds… No ambulance service is connected.`,"info");
+  const tick=()=>{
+    remaining--;
+    if(remaining>0){showStatus("notifyStatus",`Demo alert prepared. Simulated notification in ${remaining} seconds… No ambulance service is connected.`,"info");window.setTimeout(tick,1000);}
+    else{$("ambulanceResultText").textContent="15-second demo sequence completed: ambulance notification simulated. No ambulance service was actually contacted or dispatched. In a real emergency, call 112.";$("ambulanceResultModal").classList.add("show");showStatus("notifyStatus","Demo sequence completed. No real ambulance notification was sent.","success");}
+  };
+  window.setTimeout(tick,1000);
+});
+$("closeAmbulanceResult").addEventListener("click",()=>$("ambulanceResultModal").classList.remove("show"));
+
+$("photo").addEventListener("change",e=>{
+  const file=e.target.files?.[0];const img=$("photoPreview");
+  if(!file){img.style.display="none";return;}
+  if(!file.type.startsWith("image/")){toast("Please select an image file.");e.target.value="";return;}
+  img.src=URL.createObjectURL(file);img.style.display="block";
+});
+function addMessage(text,who){const el=document.createElement("div");el.className=`msg ${who}`;el.textContent=text;$("chatWindow").appendChild(el);$("chatWindow").scrollTop=$("chatWindow").scrollHeight;}
+function guidance(input){
+  const t=input.toLowerCase();
+  if(/language|reply in|marathi|tamil|telugu|bengali|gujarati|हिंदी|मराठी|தமிழ்|తెలుగు|বাংলা/.test(t))
+    return "Language preference noted for this demo. The current guidance is provided in English and Hindi only; additional language support has not yet been implemented.\n\nइस डेमो में अभी अंग्रेज़ी और हिंदी उपलब्ध हैं। अन्य भाषाओं का समर्थन अभी लागू नहीं है।";
+  if(/unconscious|not responding|बेहोश|होश नहीं/.test(t))
+    return "1. Call 112 immediately and put the phone on speaker.\n2. Check whether the person responds and is breathing normally. Do not spend time searching for an EPIS record.\n3. If they are not breathing normally, follow the emergency operator's CPR instructions. If trained, begin CPR.\n4. If breathing normally and there is no suspected spinal injury, follow the operator's advice about positioning. Do not give food, drink or medicine.\n\n1. तुरंत 112 पर कॉल करें और फोन स्पीकर पर रखें।\n2. देखें कि व्यक्ति प्रतिक्रिया दे रहा है और सामान्य रूप से सांस ले रहा है या नहीं।\n3. सामान्य सांस न हो तो ऑपरेटर के निर्देशों के अनुसार CPR करें।\n4. खाना, पानी या दवा न दें।";
+  if(/bleed|bleeding|blood|खून|रक्त/.test(t))
+    return "1. Call 112 for severe, spurting or uncontrolled bleeding.\n2. Apply firm, continuous direct pressure with clean cloth or gauze. Do not repeatedly lift it to check.\n3. If an object is embedded, do not remove it; apply pressure around it.\n4. Follow the emergency operator's instructions. Do not apply a tourniquet unless trained or instructed by emergency professionals.\n\n1. तेज़ या न रुकने वाले रक्तस्राव में 112 पर कॉल करें।\n2. साफ कपड़े/गॉज़ से लगातार सीधा दबाव दें।\n3. घाव में फंसी वस्तु को न निकालें; उसके आसपास दबाव दें।";
+  if(/burn|जल|आग/.test(t))
+    return "1. Move away from the heat source and call 112 for serious burns.\n2. Cool the burn under cool running water for 20 minutes if possible.\n3. Remove jewellery or loose clothing near the area, but do not pull off anything stuck to the skin.\n4. Do not apply ice, toothpaste, oils or creams. Cover loosely with a clean, non-fluffy dressing.\n\n1. गर्मी के स्रोत से दूर जाएँ। गंभीर जलने पर 112 पर कॉल करें।\n2. संभव हो तो जले हिस्से को 20 मिनट तक ठंडे बहते पानी से ठंडा करें।\n3. बर्फ, टूथपेस्ट, तेल या क्रीम न लगाएँ।";
+  if(/seizure|fit|convulsion|दौरा|मिर्गी/.test(t))
+    return "1. Protect the person from nearby hazards and cushion the head.\n2. Do not restrain them and do not put anything in their mouth.\n3. Time the seizure. When movements stop, check breathing and follow emergency operator instructions.\n4. Call 112 if it lasts 5 minutes or more, repeats, causes injury, or it is the person's first seizure.\n\n1. व्यक्ति को आसपास की चोट से बचाएँ और सिर के नीचे नरम चीज़ रखें।\n2. उन्हें पकड़कर न रोकें और मुँह में कुछ न डालें।\n3. दौरे का समय नोट करें। 5 मिनट या अधिक चले, दोबारा आए या पहली बार हो तो 112 पर कॉल करें।";
+  if(/chest pain|heart attack|सीने में दर्द|छाती में दर्द/.test(t))
+    return "1. Treat new, severe or persistent chest pain as an emergency. Call 112 now.\n2. Help the person rest in a comfortable position and avoid exertion.\n3. Loosen tight clothing and monitor responsiveness and breathing.\n4. Do not give food, drink or medication unless directed by a qualified professional or emergency operator.\n\n1. नया, तेज़ या लगातार सीने का दर्द आपातकाल हो सकता है। तुरंत 112 पर कॉल करें।\n2. व्यक्ति को आरामदायक स्थिति में रखें और मेहनत न करने दें।\n3. बिना चिकित्सकीय निर्देश के दवा, खाना या पानी न दें।";
+  return "I’m not able to assess the situation from this description. If there may be a serious injury, breathing difficulty, chest pain, unconsciousness, severe bleeding or another immediate threat, call 112 now. Keep the person safe, avoid unnecessary movement, and follow the emergency operator's instructions. Do not give food, drink or medicines unless instructed by a qualified professional.\n\nइस विवरण से स्थिति का आकलन करना संभव नहीं है। गंभीर चोट, सांस लेने में परेशानी, सीने में दर्द, बेहोशी या तेज़ रक्तस्राव हो तो तुरंत 112 पर कॉल करें। व्यक्ति को सुरक्षित रखें और ऑपरेटर के निर्देश मानें।";
+}
+function sendChat(){
+  const input=clean($("chatInput").value);if(!input)return;
+  addMessage(input,"user");$("chatInput").value="";
+  addMessage(guidance(input),"bot");
+}
+$("sendChat").addEventListener("click",sendChat);
+$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat();});
+</script>
+</body>
+</html>
